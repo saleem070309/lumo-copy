@@ -499,8 +499,16 @@
                         </div>
                         <div class="space-y-1.5 text-[10px] sm:text-xs text-slate-500 mb-4">
                             <div class="flex items-center gap-1.5">
-                                <span class="font-bold text-slate-700">التخصص:</span>
+                                <span class="font-bold text-slate-700">التخصص الحالي:</span>
                                 <span class="px-2 py-0.5 bg-purple-50 text-purple-600 rounded font-bold">${student.specialization || 'طالب BTEC'}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="font-bold text-slate-700">تغيير التخصص:</span>
+                                <select onchange="updateStudentSpec('${student.uid}', this.value)" class="text-[10px] px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-purple-500 font-bold text-purple-700">
+                                    <option value="" ${!student.specializationType ? 'selected' : ''} disabled>اختر تخصصاً</option>
+                                    <option value="dev" ${student.specializationType === 'dev' ? 'selected' : ''}>💻 تكنولوجيا المعلومات (IT)</option>
+                                    <option value="design" ${student.specializationType === 'design' ? 'selected' : ''}>🎨 تصاميم وفنون (Design)</option>
+                                </select>
                             </div>
                             <div class="flex items-center gap-1.5">
                                 <span class="font-bold text-slate-700">المهارات:</span>
@@ -667,6 +675,21 @@
                     window.location.href = 'index.html';
                 });
             }, 800);
+        }
+
+        // Update student specialization from admin
+        function updateStudentSpec(uid, specType) {
+            if (!uid || !specType) return;
+            const specText = specType === 'dev' ? 'تكنولوجيا المعلومات (IT)' : 'تصاميم وفنون (Design)';
+            db.collection('users').doc(uid).update({
+                specializationType: specType,
+                specialization: specText
+            }).then(() => {
+                showToast('تم تحديث تخصص الطالب بنجاح!', 'success');
+            }).catch(err => {
+                console.error("Error updating student spec:", err);
+                showToast('فشل تحديث تخصص الطالب.', 'error');
+            });
         }
     </script>
 </body>
